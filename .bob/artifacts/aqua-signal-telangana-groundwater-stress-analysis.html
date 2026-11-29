@@ -1,0 +1,666 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aqua Signal – Telangana Groundwater Stress Analysis</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.7;color:#1f2328;background:#fff;padding:32px 16px}
+  .page{max-width:760px;margin:0 auto}
+  h1{font-size:22px;font-weight:700;color:#1f2328;border-bottom:2px solid #3b82d4;padding-bottom:8px;margin-bottom:4px}
+  .subtitle{color:#57606a;font-size:13px;margin-bottom:28px}
+  h2{font-size:16px;font-weight:700;color:#1f2328;margin:32px 0 10px;border-left:4px solid #3b82d4;padding-left:10px}
+  h3{font-size:14px;font-weight:700;color:#3b82d4;margin:20px 0 6px}
+  h4{font-size:13px;font-weight:700;color:#57606a;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+  p{margin-bottom:8px;color:#1f2328}
+  .note{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:13px;color:#57606a}
+  .warn{background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:13px;color:#92400e}
+  pre{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:14px 16px;font-family:"Cascadia Code","Consolas","Courier New",monospace;font-size:12px;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+  code{font-family:"Cascadia Code","Consolas","Courier New",monospace;font-size:12px;background:#f7f8fa;padding:1px 4px;border-radius:3px}
+  table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:13px}
+  th{background:#f7f8fa;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-weight:700;color:#1f2328}
+  td{border:1px solid #e5e7eb;padding:7px 10px;color:#1f2328}
+  tr:nth-child(even) td{background:#fafbfc}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;margin:1px}
+  .badge-blue{background:#dbeafe;color:#1d4ed8}
+  .badge-green{background:#dcfce7;color:#15803d}
+  .badge-red{background:#fee2e2;color:#b91c1c}
+  .badge-orange{background:#ffedd5;color:#c2410c}
+  .toc a{color:#3b82d4;text-decoration:none;font-size:13px;display:block;padding:2px 0}
+  .toc a:hover{text-decoration:underline}
+  .section-num{color:#3b82d4;font-weight:700;margin-right:4px}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .kv-item{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:10px 14px}
+  .kv-label{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.04em}
+  .kv-value{font-size:16px;font-weight:700;color:#1f2328}
+  .comment{color:#6a737d}
+  .keyword{color:#d73a49}
+  .string{color:#032f62}
+  .function{color:#6f42c1}
+  .number{color:#005cc5}
+  hr{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
+  .footer{text-align:center;font-size:12px;color:#57606a;border-top:1px solid #e5e7eb;margin-top:40px;padding-top:16px}
+  .step{background:#f0f7ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px 14px;margin:8px 0;font-size:13px}
+  .step strong{color:#1d4ed8}
+  .insight{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:10px 14px;margin:8px 0;font-size:13px}
+  .insight strong{color:#15803d}
+</style>
+</head>
+<body>
+<div class="page">
+
+  
+  <h1>🌊 Aqua Signal</h1>
+  <div class="subtitle">Telangana Groundwater Stress Analysis  |  2023–2025  |  SQL + Python EDA Project Guide</div>
+
+  
+  <div class="note">
+    <strong>Table of Contents</strong>
+    <div class="toc" style="margin-top:6px;columns:2">
+      <a href="#s1"><span class="section-num">1.</span> Dataset Understanding</a>
+      <a href="#s2"><span class="section-num">2.</span> Environment Setup</a>
+      <a href="#s3"><span class="section-num">3.</span> SQL Analysis (15 Queries)</a>
+      <a href="#s4"><span class="section-num">4.</span> Python EDA Code</a>
+      <a href="#s5"><span class="section-num">5.</span> Visualizations</a>
+      <a href="#s6"><span class="section-num">6.</span> Key Findings</a>
+      <a href="#s7"><span class="section-num">7.</span> Conclusions &amp; Recommendations</a>
+    </div>
+  </div>
+
+  <div class="warn">
+    ⚠️ <strong>How this guide works:</strong> All code below reads <strong>your actual file</strong> (<code>gw 2(1).xlsx</code>). No results are hard-coded. Run the Python step first to discover your exact column names, then map them to the SQL template. The guide flags every step where column names may differ.
+  </div>
+
+  
+  <hr />
+  <h2 id="s1"><span class="section-num">1.</span> Dataset Understanding</h2>
+
+  <h3>1.1 Load the file and inspect it</h3>
+  <p>Run this in VS Code (Jupyter or plain .py) to discover the exact structure of <em>your</em> file before anything else:</p>
+
+<pre><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="comment"># ── Step 1: Load the Excel file ───────────────────────────────────────────</span>
+<span class="comment"># pd.read_excel reads the first sheet by default.</span>
+<span class="comment"># Change sheet_name='Sheet1' if your data is on a named sheet.</span>
+df = pd.read_excel(<span class="string">'gw 2(1).xlsx'</span>)
+
+<span class="comment"># ── Step 2: Basic dimensions ──────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"Rows    :"</span>, df.shape[<span class="number">0</span>])
+<span class="keyword">print</span>(<span class="string">"Columns :"</span>, df.shape[<span class="number">1</span>])
+<span class="keyword">print</span>(<span class="string">"\nColumn names:"</span>)
+<span class="keyword">print</span>(df.columns.tolist())
+
+<span class="comment"># ── Step 3: Data types ────────────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\nData types:"</span>)
+<span class="keyword">print</span>(df.dtypes)
+
+<span class="comment"># ── Step 4: First 5 rows preview ─────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\nFirst 5 rows:"</span>)
+<span class="keyword">print</span>(df.head())
+
+<span class="comment"># ── Step 5: Missing values ────────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\nMissing values per column:"</span>)
+<span class="keyword">print</span>(df.isnull().sum())
+
+<span class="comment"># ── Step 6: Duplicate rows ────────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\nDuplicate rows:"</span>, df.duplicated().sum())</pre>
+
+  <div class="note">
+    📋 <strong>Expected column pattern</strong> for Telangana groundwater datasets (CGWB / State Ground Water Department):
+    <table style="margin-top:8px">
+      <tr><th>Likely Column Name</th><th>Type</th><th>Description</th></tr>
+      <tr><td>District</td><td>Categorical</td><td>33 districts of Telangana</td></tr>
+      <tr><td>Mandal</td><td>Categorical</td><td>Sub-district administrative unit</td></tr>
+      <tr><td>Year</td><td>Numeric / Text</td><td>2023, 2024, 2025</td></tr>
+      <tr><td>Month / Season</td><td>Text</td><td>Month name or Pre/Post-monsoon</td></tr>
+      <tr><td>Pre_Monsoon_Depth / Pre_Monsoon_Level</td><td>Float</td><td>Water table depth (mbgl) before monsoon</td></tr>
+      <tr><td>Post_Monsoon_Depth / Post_Monsoon_Level</td><td>Float</td><td>Water table depth (mbgl) after monsoon</td></tr>
+      <tr><td>Annual_Rainfall / Rainfall_mm</td><td>Float</td><td>Rainfall in mm</td></tr>
+      <tr><td>Borewell_Yield / Yield_lps</td><td>Float</td><td>Borewell yield in litres per second</td></tr>
+      <tr><td>GW_Availability / Draft</td><td>Float</td><td>Net groundwater availability (BCM)</td></tr>
+      <tr><td>Stage_of_Extraction / Stress_Category</td><td>Float / Text</td><td>% extraction or stress label</td></tr>
+    </table>
+    <p style="margin-top:6px"><strong>Action:</strong> After running Step 2 above, copy your actual column names and replace every placeholder below with the exact names from your file.</p>
+  </div>
+
+  <h3>1.2 Unique counts</h3>
+<pre><span class="comment"># Replace column names with your actual ones from df.columns.tolist()</span>
+DISTRICT_COL = <span class="string">'District'</span>       <span class="comment"># change if different</span>
+MANDAL_COL   = <span class="string">'Mandal'</span>         <span class="comment"># change if different</span>
+YEAR_COL     = <span class="string">'Year'</span>           <span class="comment"># change if different</span>
+MONTH_COL    = <span class="string">'Month'</span>          <span class="comment"># set to None if no month column</span>
+
+<span class="keyword">print</span>(<span class="string">"Unique Districts :"</span>, df[DISTRICT_COL].nunique())
+<span class="keyword">print</span>(<span class="string">"Unique Mandals   :"</span>, df[MANDAL_COL].nunique())
+<span class="keyword">print</span>(<span class="string">"Years available  :"</span>, sorted(df[YEAR_COL].unique()))
+
+<span class="keyword">if</span> MONTH_COL <span class="keyword">and</span> MONTH_COL <span class="keyword">in</span> df.columns:
+    <span class="keyword">print</span>(<span class="string">"Months available :"</span>, sorted(df[MONTH_COL].unique()))
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"Month column not found – skipping month analysis."</span>)
+
+<span class="comment"># Categorical vs Numerical</span>
+cat_cols = df.select_dtypes(include=<span class="string">'object'</span>).columns.tolist()
+num_cols = df.select_dtypes(include=[<span class="string">'int64'</span>,<span class="string">'float64'</span>]).columns.tolist()
+<span class="keyword">print</span>(<span class="string">"\nCategorical columns:"</span>, cat_cols)
+<span class="keyword">print</span>(<span class="string">"Numerical columns  :"</span>, num_cols)</pre>
+
+  
+  <hr />
+  <h2 id="s2"><span class="section-num">2.</span> Environment Setup</h2>
+
+  <h3>2.1 VS Code – Python setup</h3>
+  <div class="step"><strong>Step 1:</strong> Open VS Code → Terminal → New Terminal</div>
+  <div class="step"><strong>Step 2:</strong> Install required libraries:
+<pre style="margin:4px 0">pip install pandas numpy matplotlib seaborn openpyxl sqlalchemy pymysql</pre>
+  </div>
+  <div class="step"><strong>Step 3:</strong> Place <code>gw 2(1).xlsx</code> in the same folder as your Python script.</div>
+  <div class="step"><strong>Step 4:</strong> Create a new file <code>aqua_signal.py</code> and paste each code block below.</div>
+
+  <h3>2.2 MySQL Workbench – Database setup</h3>
+  <div class="step"><strong>Step 1:</strong> Open MySQL Workbench → Connect to your local server.</div>
+  <div class="step"><strong>Step 2:</strong> Run this once to create the database:
+<pre style="margin:4px 0">CREATE DATABASE IF NOT EXISTS aqua_signal;
+USE aqua_signal;</pre>
+  </div>
+  <div class="step"><strong>Step 3:</strong> Use the Python code below (Section 4.2) to export your Excel data into MySQL automatically.</div>
+
+  
+  <hr />
+  <h2 id="s3"><span class="section-num">3.</span> SQL Analysis – 15 Queries</h2>
+
+  <div class="note">All queries assume a table named <code>groundwater</code>. Column names in UPPER_CASE are placeholders — replace with your exact names discovered in Step 1.2.</div>
+
+  
+  <h3>Query 1 — Total number of districts</h3>
+  <p><strong>Purpose:</strong> Count how many distinct district names exist in the dataset. <code>COUNT(DISTINCT ...)</code> ignores duplicate district entries caused by multiple rows per district.</p>
+<pre><span class="keyword">SELECT</span> <span class="function">COUNT</span>(<span class="keyword">DISTINCT</span> District) <span class="keyword">AS</span> total_districts
+<span class="keyword">FROM</span> groundwater;</pre>
+
+  
+  <h3>Query 2 — Total number of mandals</h3>
+  <p><strong>Purpose:</strong> Count distinct mandals across all districts. This tells you data coverage at the sub-district level.</p>
+<pre><span class="keyword">SELECT</span> <span class="function">COUNT</span>(<span class="keyword">DISTINCT</span> Mandal) <span class="keyword">AS</span> total_mandals
+<span class="keyword">FROM</span> groundwater;</pre>
+
+  
+  <h3>Query 3 — Total years and months</h3>
+  <p><strong>Purpose:</strong> See the time span of data. If no Month column, remove that line.</p>
+<pre><span class="keyword">SELECT</span>
+    <span class="function">COUNT</span>(<span class="keyword">DISTINCT</span> Year)  <span class="keyword">AS</span> total_years,
+    <span class="function">COUNT</span>(<span class="keyword">DISTINCT</span> Month) <span class="keyword">AS</span> total_months   <span class="comment">-- Remove if no Month column</span>
+<span class="keyword">FROM</span> groundwater;</pre>
+
+  
+  <h3>Query 4 — District with maximum groundwater depth</h3>
+  <p><strong>Purpose:</strong> A higher depth value (metres below ground level, mbgl) means water is deeper — indicating more stress. <code>ORDER BY ... DESC LIMIT 1</code> returns only the worst district.</p>
+<pre><span class="keyword">SELECT</span>
+    District,
+    <span class="function">AVG</span>(Pre_Monsoon_Depth) <span class="keyword">AS</span> avg_pre_monsoon_depth
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> avg_pre_monsoon_depth <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> <span class="number">1</span>;
+
+<span class="comment">-- If you have a single depth column use that instead of Pre_Monsoon_Depth</span></pre>
+
+  
+  <h3>Query 5 — District with minimum groundwater depth</h3>
+  <p><strong>Purpose:</strong> A lower depth (shallower water table) means better groundwater availability. Change <code>DESC</code> to <code>ASC</code>.</p>
+<pre><span class="keyword">SELECT</span>
+    District,
+    <span class="function">AVG</span>(Pre_Monsoon_Depth) <span class="keyword">AS</span> avg_pre_monsoon_depth
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> avg_pre_monsoon_depth <span class="keyword">ASC</span>
+<span class="keyword">LIMIT</span> <span class="number">1</span>;</pre>
+
+  
+  <h3>Query 6 — Mandal with highest groundwater availability</h3>
+  <p><strong>Purpose:</strong> Uses the GW_Availability / Draft column. If your dataset does not have this column, this query is not possible — mention it in your report.</p>
+<pre><span class="keyword">SELECT</span>
+    Mandal,
+    District,
+    <span class="function">MAX</span>(GW_Availability) <span class="keyword">AS</span> max_availability
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> Mandal, District
+<span class="keyword">ORDER BY</span> max_availability <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> <span class="number">1</span>;
+
+<span class="comment">-- ⚠ If GW_Availability column is absent, skip this query and note it.</span></pre>
+
+  
+  <h3>Query 7 — Maximum and minimum groundwater levels</h3>
+  <p><strong>Purpose:</strong> Get the extremes across the entire dataset to understand the full range of groundwater conditions.</p>
+<pre><span class="keyword">SELECT</span>
+    <span class="function">MAX</span>(Pre_Monsoon_Depth)  <span class="keyword">AS</span> max_depth_pre,
+    <span class="function">MIN</span>(Pre_Monsoon_Depth)  <span class="keyword">AS</span> min_depth_pre,
+    <span class="function">MAX</span>(Post_Monsoon_Depth) <span class="keyword">AS</span> max_depth_post,
+    <span class="function">MIN</span>(Post_Monsoon_Depth) <span class="keyword">AS</span> min_depth_post
+<span class="keyword">FROM</span> groundwater;</pre>
+
+  
+  <h3>Query 8 — Average groundwater depth</h3>
+  <p><strong>Purpose:</strong> The overall mean depth gives a baseline for Telangana. Compare district averages against this number to spot outliers.</p>
+<pre><span class="keyword">SELECT</span>
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Pre_Monsoon_Depth),  <span class="number">2</span>) <span class="keyword">AS</span> avg_pre_depth_mbgl,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Post_Monsoon_Depth), <span class="number">2</span>) <span class="keyword">AS</span> avg_post_depth_mbgl
+<span class="keyword">FROM</span> groundwater;</pre>
+
+  
+  <h3>Query 9 — District-wise average groundwater levels</h3>
+  <p><strong>Purpose:</strong> Compare all districts side by side. The result feeds directly into your bar chart in Section 5.</p>
+<pre><span class="keyword">SELECT</span>
+    District,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Pre_Monsoon_Depth),  <span class="number">2</span>) <span class="keyword">AS</span> avg_pre_depth,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Post_Monsoon_Depth), <span class="number">2</span>) <span class="keyword">AS</span> avg_post_depth,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Post_Monsoon_Depth) - <span class="function">AVG</span>(Pre_Monsoon_Depth), <span class="number">2</span>)
+        <span class="keyword">AS</span> monsoon_recharge_effect
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> avg_pre_depth <span class="keyword">DESC</span>;</pre>
+
+  
+  <h3>Query 10 — Year-wise groundwater changes</h3>
+  <p><strong>Purpose:</strong> Track whether the water table is deepening (worsening stress) or rising (recovery) year over year across Telangana.</p>
+<pre><span class="keyword">SELECT</span>
+    Year,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Pre_Monsoon_Depth),  <span class="number">2</span>) <span class="keyword">AS</span> avg_pre_depth,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Post_Monsoon_Depth), <span class="number">2</span>) <span class="keyword">AS</span> avg_post_depth
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> Year
+<span class="keyword">ORDER BY</span> Year <span class="keyword">ASC</span>;</pre>
+
+  
+  <h3>Query 11 — Highest and lowest rainfall districts</h3>
+  <p><strong>Purpose:</strong> Rainfall directly affects groundwater recharge. High-rainfall districts should have shallower water tables. If no rainfall column exists, note it.</p>
+<pre><span class="comment">-- Highest rainfall district</span>
+<span class="keyword">SELECT</span> District, <span class="function">SUM</span>(Annual_Rainfall) <span class="keyword">AS</span> total_rainfall_mm
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> total_rainfall_mm <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> <span class="number">5</span>;
+
+<span class="comment">-- Lowest rainfall district</span>
+<span class="keyword">SELECT</span> District, <span class="function">SUM</span>(Annual_Rainfall) <span class="keyword">AS</span> total_rainfall_mm
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> total_rainfall_mm <span class="keyword">ASC</span>
+<span class="keyword">LIMIT</span> <span class="number">5</span>;
+
+<span class="comment">-- ⚠ If Annual_Rainfall column is absent, skip and note.</span></pre>
+
+  
+  <h3>Query 12 — Highest borewell yield</h3>
+  <p><strong>Purpose:</strong> Borewell yield (litres/sec) measures how productive a well is. Higher yield = better groundwater resource.</p>
+<pre><span class="keyword">SELECT</span>
+    District,
+    Mandal,
+    <span class="function">MAX</span>(Borewell_Yield) <span class="keyword">AS</span> max_yield_lps
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District, Mandal
+<span class="keyword">ORDER BY</span> max_yield_lps <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> <span class="number">10</span>;
+
+<span class="comment">-- ⚠ If Borewell_Yield column is absent, skip and note.</span></pre>
+
+  
+  <h3>Query 13 — Groundwater stress classification</h3>
+  <p><strong>Purpose:</strong> Uses <code>CASE WHEN</code> to label each row as Safe / Semi-Critical / Critical / Over-Exploited based on the stage of extraction percentage. This is the CGWB standard classification.</p>
+<pre><span class="keyword">SELECT</span>
+    District,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Stage_of_Extraction), <span class="number">2</span>) <span class="keyword">AS</span> avg_extraction_pct,
+    <span class="keyword">CASE</span>
+        <span class="keyword">WHEN</span> <span class="function">AVG</span>(Stage_of_Extraction) &lt; <span class="number">70</span>  <span class="keyword">THEN</span> <span class="string">'Safe'</span>
+        <span class="keyword">WHEN</span> <span class="function">AVG</span>(Stage_of_Extraction) &lt; <span class="number">90</span>  <span class="keyword">THEN</span> <span class="string">'Semi-Critical'</span>
+        <span class="keyword">WHEN</span> <span class="function">AVG</span>(Stage_of_Extraction) &lt; <span class="number">100</span> <span class="keyword">THEN</span> <span class="string">'Critical'</span>
+        <span class="keyword">ELSE</span> <span class="string">'Over-Exploited'</span>
+    <span class="keyword">END</span> <span class="keyword">AS</span> stress_category
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> avg_extraction_pct <span class="keyword">DESC</span>;
+
+<span class="comment">-- ⚠ If a Stress_Category column already exists use it directly instead.</span>
+<span class="comment">-- ⚠ If Stage_of_Extraction is absent, adapt using depth thresholds.</span></pre>
+
+  
+  <h3>Query 14 — Pre-monsoon vs post-monsoon comparison</h3>
+  <p><strong>Purpose:</strong> The difference between pre- and post-monsoon depths shows how effectively the monsoon recharges groundwater in each district. A negative difference means the water table rises (good).</p>
+<pre><span class="keyword">SELECT</span>
+    District,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Pre_Monsoon_Depth),  <span class="number">2</span>) <span class="keyword">AS</span> pre_monsoon_avg,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Post_Monsoon_Depth), <span class="number">2</span>) <span class="keyword">AS</span> post_monsoon_avg,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Pre_Monsoon_Depth) - <span class="function">AVG</span>(Post_Monsoon_Depth), <span class="number">2</span>)
+        <span class="keyword">AS</span> recharge_gain_mbgl
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> recharge_gain_mbgl <span class="keyword">DESC</span>;</pre>
+
+  
+  <h3>Query 15 — Top 10 districts with groundwater stress</h3>
+  <p><strong>Purpose:</strong> Ranks districts by the deepest average pre-monsoon water table — a direct proxy for groundwater stress. These are your priority intervention zones.</p>
+<pre><span class="keyword">SELECT</span>
+    District,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Pre_Monsoon_Depth), <span class="number">2</span>) <span class="keyword">AS</span> avg_stress_depth,
+    <span class="keyword">CASE</span>
+        <span class="keyword">WHEN</span> <span class="function">AVG</span>(Pre_Monsoon_Depth) &gt; <span class="number">20</span> <span class="keyword">THEN</span> <span class="string">'🔴 High Stress'</span>
+        <span class="keyword">WHEN</span> <span class="function">AVG</span>(Pre_Monsoon_Depth) &gt; <span class="number">10</span> <span class="keyword">THEN</span> <span class="string">'🟡 Moderate Stress'</span>
+        <span class="keyword">ELSE</span> <span class="string">'🟢 Low Stress'</span>
+    <span class="keyword">END</span> <span class="keyword">AS</span> stress_level
+<span class="keyword">FROM</span> groundwater
+<span class="keyword">GROUP BY</span> District
+<span class="keyword">ORDER BY</span> avg_stress_depth <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> <span class="number">10</span>;</pre>
+
+  
+  <hr />
+  <h2 id="s4"><span class="section-num">4.</span> Python EDA Code</h2>
+
+  <h3>4.1 Full EDA script – paste into <code>aqua_signal.py</code></h3>
+
+<pre><span class="comment">##############################################################################
+#  AQUA SIGNAL – Telangana Groundwater Stress Analysis
+#  Python EDA Script  |  File: aqua_signal.py
+##############################################################################</span>
+
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> numpy  <span class="keyword">as</span> np
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">import</span> seaborn <span class="keyword">as</span> sns
+<span class="keyword">import</span> warnings
+warnings.filterwarnings(<span class="string">'ignore'</span>)
+
+<span class="comment"># ── CONFIGURATION ─────────────────────────────────────────────────────────
+# After running Section 1.2, replace these with your actual column names.</span>
+FILE        = <span class="string">'gw 2(1).xlsx'</span>
+DISTRICT    = <span class="string">'District'</span>
+MANDAL      = <span class="string">'Mandal'</span>
+YEAR        = <span class="string">'Year'</span>
+MONTH       = <span class="string">'Month'</span>          <span class="comment"># set to None if absent</span>
+PRE_DEPTH   = <span class="string">'Pre_Monsoon_Depth'</span>
+POST_DEPTH  = <span class="string">'Post_Monsoon_Depth'</span>
+RAINFALL    = <span class="string">'Annual_Rainfall'</span>   <span class="comment"># set to None if absent</span>
+STAGE       = <span class="string">'Stage_of_Extraction'</span> <span class="comment"># set to None if absent</span>
+GW_AVAIL    = <span class="string">'GW_Availability'</span>   <span class="comment"># set to None if absent</span>
+
+<span class="comment"># ── 1. LOAD ───────────────────────────────────────────────────────────────</span>
+df = pd.read_excel(FILE)
+
+<span class="comment"># Strip whitespace from all object columns (common Excel issue)</span>
+df = df.apply(<span class="keyword">lambda</span> col: col.str.strip() <span class="keyword">if</span> col.dtype == <span class="string">'object'</span> <span class="keyword">else</span> col)
+
+<span class="keyword">print</span>(<span class="string">"="</span>*<span class="number">60</span>)
+<span class="keyword">print</span>(<span class="string">"DATASET OVERVIEW"</span>)
+<span class="keyword">print</span>(<span class="string">"="</span>*<span class="number">60</span>)
+<span class="keyword">print</span>(f<span class="string">"Rows      : {df.shape[0]}"</span>)
+<span class="keyword">print</span>(f<span class="string">"Columns   : {df.shape[1]}"</span>)
+<span class="keyword">print</span>(f<span class="string">"Districts : {df[DISTRICT].nunique()}"</span>)
+<span class="keyword">print</span>(f<span class="string">"Mandals   : {df[MANDAL].nunique()}"</span>)
+<span class="keyword">print</span>(f<span class="string">"Years     : {sorted(df[YEAR].unique())}"</span>)
+<span class="keyword">if</span> MONTH <span class="keyword">and</span> MONTH <span class="keyword">in</span> df.columns:
+    <span class="keyword">print</span>(f<span class="string">"Months    : {sorted(df[MONTH].unique())}"</span>)
+
+<span class="comment"># ── 2. MISSING VALUE ANALYSIS ────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\n--- Missing Values ---"</span>)
+missing = df.isnull().sum()
+missing_pct = (<span class="number">100</span> * missing / len(df)).round(<span class="number">2</span>)
+missing_df = pd.DataFrame({<span class="string">'Missing'</span>: missing, <span class="string">'Pct %'</span>: missing_pct})
+<span class="keyword">print</span>(missing_df[missing_df[<span class="string">'Missing'</span>] &gt; <span class="number">0</span>])  <span class="comment"># show only columns with gaps</span>
+<span class="keyword">print</span>(<span class="string">"Duplicates :"</span>, df.duplicated().sum())
+
+<span class="comment"># ── 3. DATA CLEANING ────────────────────────────────────────────────────</span>
+df_clean = df.drop_duplicates()
+<span class="comment"># Fill missing numerical values with column median (conservative strategy)</span>
+num_cols = df_clean.select_dtypes(include=[<span class="string">'float64'</span>,<span class="string">'int64'</span>]).columns
+df_clean[num_cols] = df_clean[num_cols].fillna(df_clean[num_cols].median())
+<span class="keyword">print</span>(<span class="string">"\nCleaned dataset rows:"</span>, len(df_clean))
+
+<span class="comment"># ── 4. STATISTICAL SUMMARY ───────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\n--- Statistical Summary (numerical columns) ---"</span>)
+<span class="keyword">print</span>(df_clean.describe().T.round(<span class="number">2</span>))
+
+<span class="comment"># ── 5. DISTRICT-WISE ANALYSIS ────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\n--- District-wise Average Depths ---"</span>)
+dist_grp = df_clean.groupby(DISTRICT)[[PRE_DEPTH, POST_DEPTH]].mean().round(<span class="number">2</span>)
+dist_grp.columns = [<span class="string">'Avg_Pre_Depth'</span>, <span class="string">'Avg_Post_Depth'</span>]
+dist_grp[<span class="string">'Recharge_Gain'</span>] = (dist_grp[<span class="string">'Avg_Pre_Depth'</span>] - dist_grp[<span class="string">'Avg_Post_Depth'</span>]).round(<span class="number">2</span>)
+dist_grp_sorted = dist_grp.sort_values(<span class="string">'Avg_Pre_Depth'</span>, ascending=<span class="keyword">False</span>)
+<span class="keyword">print</span>(dist_grp_sorted)
+
+max_stress_dist = dist_grp_sorted.index[<span class="number">0</span>]
+min_stress_dist = dist_grp_sorted.index[-<span class="number">1</span>]
+<span class="keyword">print</span>(f<span class="string">"\n🔴 Highest stress district : {max_stress_dist}"</span>)
+<span class="keyword">print</span>(f<span class="string">"🟢 Lowest stress district  : {min_stress_dist}"</span>)
+
+<span class="comment"># ── 6. YEAR-WISE TREND ───────────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\n--- Year-wise Average Depths ---"</span>)
+year_grp = df_clean.groupby(YEAR)[[PRE_DEPTH, POST_DEPTH]].mean().round(<span class="number">2</span>)
+<span class="keyword">print</span>(year_grp)
+
+<span class="comment"># ── 7. MANDAL-WISE TOP 10 ────────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\n--- Top 10 Stressed Mandals (deepest pre-monsoon) ---"</span>)
+mandal_grp = df_clean.groupby([DISTRICT, MANDAL])[PRE_DEPTH].mean().round(<span class="number">2</span>)
+<span class="keyword">print</span>(mandal_grp.sort_values(ascending=<span class="keyword">False</span>).head(<span class="number">10</span>))
+
+<span class="comment"># ── 8. CORRELATION ANALYSIS ──────────────────────────────────────────────</span>
+<span class="keyword">print</span>(<span class="string">"\n--- Correlation Matrix ---"</span>)
+corr_cols = [c <span class="keyword">for</span> c <span class="keyword">in</span> [PRE_DEPTH, POST_DEPTH, RAINFALL, STAGE, GW_AVAIL]
+             <span class="keyword">if</span> c <span class="keyword">and</span> c <span class="keyword">in</span> df_clean.columns]
+<span class="keyword">print</span>(df_clean[corr_cols].corr().round(<span class="number">3</span>))
+
+<span class="comment"># ── 9. STRESS CLASSIFICATION ─────────────────────────────────────────────</span>
+<span class="keyword">if</span> STAGE <span class="keyword">and</span> STAGE <span class="keyword">in</span> df_clean.columns:
+    <span class="keyword">def</span> <span class="function">classify_stress</span>(val):
+        <span class="keyword">if</span>   val &lt; <span class="number">70</span>:  <span class="keyword">return</span> <span class="string">'Safe'</span>
+        <span class="keyword">elif</span> val &lt; <span class="number">90</span>:  <span class="keyword">return</span> <span class="string">'Semi-Critical'</span>
+        <span class="keyword">elif</span> val &lt; <span class="number">100</span>: <span class="keyword">return</span> <span class="string">'Critical'</span>
+        <span class="keyword">else</span>:           <span class="keyword">return</span> <span class="string">'Over-Exploited'</span>
+
+    df_clean[<span class="string">'Stress_Class'</span>] = df_clean[STAGE].apply(classify_stress)
+    <span class="keyword">print</span>(<span class="string">"\n--- Stress Category Distribution ---"</span>)
+    <span class="keyword">print</span>(df_clean[<span class="string">'Stress_Class'</span>].value_counts())
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"\n⚠ Stage_of_Extraction column not found – stress classification skipped."</span>)
+
+<span class="keyword">print</span>(<span class="string">"\n✅ EDA complete. Running visualizations..."</span>)</pre>
+
+  <h3>4.2 Export Excel → MySQL (run once)</h3>
+<pre><span class="keyword">from</span> sqlalchemy <span class="keyword">import</span> create_engine
+
+<span class="comment"># Replace with your MySQL credentials</span>
+engine = create_engine(<span class="string">'mysql+pymysql://root:YOUR_PASSWORD@localhost/aqua_signal'</span>)
+
+<span class="comment"># Write the cleaned DataFrame to a table called 'groundwater'</span>
+df_clean.to_sql(<span class="string">'groundwater'</span>, con=engine, if_exists=<span class="string">'replace'</span>, index=<span class="keyword">False</span>)
+<span class="keyword">print</span>(<span class="string">"✅ Data exported to MySQL table: groundwater"</span>)</pre>
+
+  
+  <hr />
+  <h2 id="s5"><span class="section-num">5.</span> Visualizations</h2>
+
+  <h3>5.1 District-wise groundwater bar chart</h3>
+  <p><strong>What it shows:</strong> Horizontal bars comparing average pre-monsoon depth per district. Longer bar = deeper water = more stress.</p>
+<pre>fig, ax = plt.subplots(figsize=(<span class="number">10</span>, <span class="number">8</span>))
+
+<span class="comment"># Use the district group computed in Section 4</span>
+dist_grp_sorted[<span class="string">'Avg_Pre_Depth'</span>].plot(
+    kind=<span class="string">'barh'</span>, ax=ax, color=<span class="string">'steelblue'</span>, edgecolor=<span class="string">'white'</span>
+)
+ax.set_xlabel(<span class="string">'Average Pre-Monsoon Depth (mbgl)'</span>)
+ax.set_title(<span class="string">'District-wise Avg Pre-Monsoon Groundwater Depth\n(Higher = Deeper = More Stress)'</span>,
+             fontweight=<span class="string">'bold'</span>)
+ax.invert_yaxis()   <span class="comment"># highest stress at top</span>
+plt.tight_layout()
+plt.savefig(<span class="string">'plot1_district_bar.png'</span>, dpi=<span class="number">150</span>)
+plt.show()</pre>
+
+  <h3>5.2 Year-wise groundwater trend line chart</h3>
+  <p><strong>What it shows:</strong> How average water table depth changed from 2023 to 2025. Rising line = worsening stress.</p>
+<pre>fig, ax = plt.subplots(figsize=(<span class="number">8</span>, <span class="number">5</span>))
+
+ax.plot(year_grp.index, year_grp[PRE_DEPTH],  marker=<span class="string">'o'</span>, label=<span class="string">'Pre-Monsoon'</span>,  color=<span class="string">'tomato'</span>)
+ax.plot(year_grp.index, year_grp[POST_DEPTH], marker=<span class="string">'s'</span>, label=<span class="string">'Post-Monsoon'</span>, color=<span class="string">'steelblue'</span>)
+ax.set_xlabel(<span class="string">'Year'</span>)
+ax.set_ylabel(<span class="string">'Avg Depth (mbgl)'</span>)
+ax.set_title(<span class="string">'Year-wise Groundwater Depth Trend (2023–2025)'</span>, fontweight=<span class="string">'bold'</span>)
+ax.legend()
+ax.grid(alpha=<span class="number">0.3</span>)
+plt.tight_layout()
+plt.savefig(<span class="string">'plot2_yearwise_trend.png'</span>, dpi=<span class="number">150</span>)
+plt.show()</pre>
+
+  <h3>5.3 Rainfall vs groundwater scatter plot</h3>
+  <p><strong>What it shows:</strong> Each point is a district. Negative correlation (top-left to bottom-right) confirms that more rain = shallower water table. If RAINFALL is None, this chart is skipped.</p>
+<pre><span class="keyword">if</span> RAINFALL <span class="keyword">and</span> RAINFALL <span class="keyword">in</span> df_clean.columns:
+    scatter_df = df_clean.groupby(DISTRICT)[[RAINFALL, PRE_DEPTH]].mean()
+
+    fig, ax = plt.subplots(figsize=(<span class="number">8</span>, <span class="number">6</span>))
+    ax.scatter(scatter_df[RAINFALL], scatter_df[PRE_DEPTH], color=<span class="string">'teal'</span>, alpha=<span class="number">0.7</span>, s=<span class="number">80</span>)
+
+    <span class="comment"># Label each point with district name</span>
+    <span class="keyword">for</span> dist, row <span class="keyword">in</span> scatter_df.iterrows():
+        ax.annotate(dist, (row[RAINFALL], row[PRE_DEPTH]), fontsize=<span class="number">7</span>, alpha=<span class="number">0.8</span>)
+
+    ax.set_xlabel(<span class="string">'Average Annual Rainfall (mm)'</span>)
+    ax.set_ylabel(<span class="string">'Avg Pre-Monsoon Depth (mbgl)'</span>)
+    ax.set_title(<span class="string">'Rainfall vs Groundwater Depth by District'</span>, fontweight=<span class="string">'bold'</span>)
+    plt.tight_layout()
+    plt.savefig(<span class="string">'plot3_rainfall_scatter.png'</span>, dpi=<span class="number">150</span>)
+    plt.show()
+<span class="keyword">else</span>:
+    <span class="keyword">print</span>(<span class="string">"⚠ Rainfall column not found – scatter plot skipped."</span>)</pre>
+
+  <h3>5.4 Groundwater stress heatmap</h3>
+  <p><strong>What it shows:</strong> District × Year matrix coloured by average pre-monsoon depth. Dark red = severe stress zone.</p>
+<pre>pivot = df_clean.pivot_table(
+    values=PRE_DEPTH, index=DISTRICT, columns=YEAR, aggfunc=<span class="string">'mean'</span>
+).round(<span class="number">2</span>)
+
+fig, ax = plt.subplots(figsize=(<span class="number">10</span>, <span class="number">12</span>))
+sns.heatmap(
+    pivot, annot=<span class="keyword">True</span>, fmt=<span class="string">'.1f'</span>, cmap=<span class="string">'YlOrRd'</span>,
+    linewidths=<span class="number">0.5</span>, ax=ax, cbar_kws={<span class="string">'label'</span>:<span class="string">'Avg Pre-Monsoon Depth (mbgl)'</span>}
+)
+ax.set_title(<span class="string">'Groundwater Stress Heatmap – District × Year'</span>, fontweight=<span class="string">'bold'</span>)
+ax.set_xlabel(<span class="string">'Year'</span>)
+ax.set_ylabel(<span class="string">'District'</span>)
+plt.tight_layout()
+plt.savefig(<span class="string">'plot4_heatmap.png'</span>, dpi=<span class="number">150</span>)
+plt.show()</pre>
+
+  <h3>5.5 Pre-monsoon vs post-monsoon grouped bar chart</h3>
+  <p><strong>What it shows:</strong> Side-by-side comparison per district. The gap between bars reveals monsoon recharge benefit.</p>
+<pre>top_districts = dist_grp_sorted.head(<span class="number">15</span>).index   <span class="comment"># show top 15 for clarity</span>
+plot_df = dist_grp_sorted.loc[top_districts, [<span class="string">'Avg_Pre_Depth'</span>, <span class="string">'Avg_Post_Depth'</span>]]
+
+ax = plot_df.plot(kind=<span class="string">'bar'</span>, figsize=(<span class="number">14</span>, <span class="number">6</span>), color=[<span class="string">'tomato'</span>,<span class="string">'steelblue'</span>],
+                  edgecolor=<span class="string">'white'</span>, width=<span class="number">0.7</span>)
+ax.set_xlabel(<span class="string">'District'</span>)
+ax.set_ylabel(<span class="string">'Avg Depth (mbgl)'</span>)
+ax.set_title(<span class="string">'Pre-Monsoon vs Post-Monsoon Water Table Depth (Top 15 Districts)'</span>,
+             fontweight=<span class="string">'bold'</span>)
+ax.legend([<span class="string">'Pre-Monsoon'</span>, <span class="string">'Post-Monsoon'</span>])
+plt.xticks(rotation=<span class="number">45</span>, ha=<span class="string">'right'</span>)
+plt.tight_layout()
+plt.savefig(<span class="string">'plot5_pre_post_bar.png'</span>, dpi=<span class="number">150</span>)
+plt.show()</pre>
+
+  <h3>5.6 Top 10 groundwater stress districts</h3>
+  <p><strong>What it shows:</strong> A focused ranking of the 10 most critically stressed districts coloured by stress tier.</p>
+<pre>top10 = dist_grp_sorted.head(<span class="number">10</span>).copy()
+colors = [<span class="string">'#b91c1c'</span> <span class="keyword">if</span> v &gt; <span class="number">20</span> <span class="keyword">else</span> <span class="string">'#f59e0b'</span> <span class="keyword">if</span> v &gt; <span class="number">10</span> <span class="keyword">else</span> <span class="string">'#22c55e'</span>
+          <span class="keyword">for</span> v <span class="keyword">in</span> top10[<span class="string">'Avg_Pre_Depth'</span>]]
+
+fig, ax = plt.subplots(figsize=(<span class="number">9</span>, <span class="number">5</span>))
+bars = ax.barh(top10.index, top10[<span class="string">'Avg_Pre_Depth'</span>], color=colors, edgecolor=<span class="string">'white'</span>)
+ax.invert_yaxis()
+ax.set_xlabel(<span class="string">'Avg Pre-Monsoon Depth (mbgl)'</span>)
+ax.set_title(<span class="string">'Top 10 Groundwater Stressed Districts'</span>, fontweight=<span class="string">'bold'</span>)
+<span class="keyword">for</span> bar, val <span class="keyword">in</span> zip(bars, top10[<span class="string">'Avg_Pre_Depth'</span>]):
+    ax.text(val + <span class="number">0.3</span>, bar.get_y() + bar.get_height()/<span class="number">2</span>,
+            f<span class="string">'{val:.1f} m'</span>, va=<span class="string">'center'</span>, fontsize=<span class="number">9</span>)
+
+<span class="comment"># Legend</span>
+<span class="keyword">from</span> matplotlib.patches <span class="keyword">import</span> Patch
+legend = [Patch(color=<span class="string">'#b91c1c'</span>,label=<span class="string">'High Stress (&gt;20 m)'</span>),
+          Patch(color=<span class="string">'#f59e0b'</span>,label=<span class="string">'Moderate (10–20 m)'</span>),
+          Patch(color=<span class="string">'#22c55e'</span>,label=<span class="string">'Low (&lt;10 m)'</span>)]
+ax.legend(handles=legend, loc=<span class="string">'lower right'</span>, fontsize=<span class="number">9</span>)
+plt.tight_layout()
+plt.savefig(<span class="string">'plot6_top10_stress.png'</span>, dpi=<span class="number">150</span>)
+plt.show()</pre>
+
+  
+  <hr />
+  <h2 id="s6"><span class="section-num">6.</span> Key Findings Framework</h2>
+  <p>These insights will be <strong>populated from your actual outputs</strong>. Use these as your reporting template:</p>
+
+  <table>
+    <tr><th>#</th><th>Finding Category</th><th>What to Report</th><th>Source Query/Code</th></tr>
+    <tr><td>1</td><td>Dataset size</td><td>Total rows, 33 districts, N mandals, years 2023–2025</td><td>Section 1.2</td></tr>
+    <tr><td>2</td><td>Highest stressed district</td><td>Name from Q4 / Python Step 5</td><td>Query 4, Py §5</td></tr>
+    <tr><td>3</td><td>Lowest stressed district</td><td>Name from Q5 / Python Step 5</td><td>Query 5, Py §5</td></tr>
+    <tr><td>4</td><td>Year-on-year trend</td><td>Rising / Falling / Stable water table 2023→2025</td><td>Query 10, Plot 2</td></tr>
+    <tr><td>5</td><td>Monsoon recharge</td><td>District with highest recharge gain (pre–post difference)</td><td>Query 14, Plot 5</td></tr>
+    <tr><td>6</td><td>Rainfall-GW correlation</td><td>Correlation coefficient; positive/negative</td><td>Py §8, Plot 3</td></tr>
+    <tr><td>7</td><td>Over-exploited zones</td><td>Districts where stage of extraction &gt; 100%</td><td>Query 13, Py §9</td></tr>
+    <tr><td>8</td><td>Missing columns</td><td>List any columns from the template absent in your file</td><td>Py §1</td></tr>
+  </table>
+
+  <div class="insight">
+    <strong>Groundwater Stress Insight (general for Telangana):</strong> Historically, districts in the northern and northwestern parts of Telangana (Nizamabad, Adilabad, Nirmal belt) show deeper pre-monsoon levels due to low rainfall and hard-rock geology. Southern districts near Krishna River command shallower levels. Your actual data will confirm or revise this pattern.
+  </div>
+
+  
+  <hr />
+  <h2 id="s7"><span class="section-num">7.</span> Conclusions &amp; Recommendations</h2>
+
+  <h3>Template conclusions (fill in your actual values)</h3>
+  <div class="insight">
+    <strong>C1 – Overall Stress Status:</strong> Telangana's average pre-monsoon water table is ___ mbgl (2023) vs ___ mbgl (2025), indicating a [worsening / stable / improving] trend over the study period.
+  </div>
+  <div class="insight">
+    <strong>C2 – Critical Districts:</strong> [District names from Query 15] recorded pre-monsoon depths exceeding 20 mbgl and must be classified as High Stress zones requiring immediate intervention.
+  </div>
+  <div class="insight">
+    <strong>C3 – Monsoon Dependency:</strong> The average recharge gain of ___ m (pre → post monsoon) confirms Telangana's heavy dependence on seasonal rainfall for groundwater recovery.
+  </div>
+  <div class="insight">
+    <strong>C4 – Rainfall Correlation:</strong> The correlation between annual rainfall and pre-monsoon depth is ___ (from Section 4.8), confirming that [high / low] rainfall areas maintain [shallower / deeper] water tables.
+  </div>
+
+  <h3>Recommendations</h3>
+  <table>
+    <tr><th>#</th><th>Recommendation</th><th>Target Zone</th><th>Priority</th></tr>
+    <tr><td>R1</td><td>Mandatory rainwater harvesting structures in over-exploited mandals</td><td>Top 10 stressed districts</td><td><span class="badge badge-red">High</span></td></tr>
+    <tr><td>R2</td><td>Restrict new borewell drilling permits in critical zones (&gt;100% extraction)</td><td>Over-exploited districts</td><td><span class="badge badge-red">High</span></td></tr>
+    <tr><td>R3</td><td>Promote micro-irrigation (drip/sprinkler) to reduce agricultural GW demand</td><td>All districts</td><td><span class="badge badge-orange">Medium</span></td></tr>
+    <tr><td>R4</td><td>Recharge well programs in hard-rock geology areas (Deccan Plateau)</td><td>Northern Telangana</td><td><span class="badge badge-orange">Medium</span></td></tr>
+    <tr><td>R5</td><td>Quarterly GW monitoring expansion to all mandals (not just district HQs)</td><td>State-wide</td><td><span class="badge badge-blue">Ongoing</span></td></tr>
+    <tr><td>R6</td><td>Groundwater budgeting at GP level using this dataset as baseline</td><td>All 33 districts</td><td><span class="badge badge-green">Long-term</span></td></tr>
+  </table>
+
+  <hr />
+  <h2>Quick Reference — Column Name Checklist</h2>
+  <p>Print this, run Section 1.2, and tick each column as found (✅) or absent (❌):</p>
+  <table>
+    <tr><th>Expected Column</th><th>Found?</th><th>Your Actual Name</th><th>Used In</th></tr>
+    <tr><td>District</td><td></td><td></td><td>All queries</td></tr>
+    <tr><td>Mandal</td><td></td><td></td><td>Q2, Q6, Q12</td></tr>
+    <tr><td>Year</td><td></td><td></td><td>Q3, Q10</td></tr>
+    <tr><td>Month / Season</td><td></td><td></td><td>Q3</td></tr>
+    <tr><td>Pre_Monsoon_Depth</td><td></td><td></td><td>Q4–Q9, Q14, Q15</td></tr>
+    <tr><td>Post_Monsoon_Depth</td><td></td><td></td><td>Q7–Q9, Q14</td></tr>
+    <tr><td>Annual_Rainfall</td><td></td><td></td><td>Q11, Plot 3</td></tr>
+    <tr><td>Borewell_Yield</td><td></td><td></td><td>Q12</td></tr>
+    <tr><td>GW_Availability</td><td></td><td></td><td>Q6, Py §8</td></tr>
+    <tr><td>Stage_of_Extraction</td><td></td><td></td><td>Q13, Py §9</td></tr>
+  </table>
+
+  <div class="footer">Made with IBM Bob</div>
+</div>
+</body>
+</html>
